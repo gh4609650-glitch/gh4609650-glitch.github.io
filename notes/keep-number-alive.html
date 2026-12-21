@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping a phone number alive for about £1 a year — Hui Gao</title>
+<meta name="description" content="Research summary: the cheapest way to keep an SMS-capable phone number alive while travelling — true pay-as-you-go SIMs, keep-alive rules, and the VoIP number trap.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">hui<span>.</span>gao</a>
+    <nav class="main">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../notes.html" class="active">Notes</a>
+      <a href="../tool.html">Calculator</a>
+      <a href="https://github.com/gh4609650-glitch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <h1>Keeping a phone number alive for about £1 a year</h1>
+    <p class="meta">2026 · Research summary · Try the numbers yourself in the <a href="../tool.html">keep-alive calculator</a></p>
+
+    <p>
+      The requirement sounds trivial: a phone number that can receive SMS verification
+      codes while I travel, kept for years, as cheaply as possible. No calls, no data.
+      It turns out this is a small research project, because the market is designed to
+      sell you a monthly plan and the cheap options hide their real rules in tariff PDFs.
+      Here is what I found.
+    </p>
+
+    <h2>The VoIP trap comes first</h2>
+    <p>
+      The obvious cheap answer — a “virtual number” app or a VoIP number add-on — fails at
+      the exact moment it matters. Many banks, payment services, and platforms check the
+      number range before sending anything, and if it resolves to a VoIP provider they
+      refuse outright: the code is never dispatched, and the error often blames you.
+      I learned this by buying one. A number that cannot receive the codes you bought it
+      for is not cheap at any price. Whatever you choose must be a <strong>real mobile
+      number</strong> from a real carrier range.
+    </p>
+
+    <h2>True pay-as-you-go beats every “plan”</h2>
+    <p>
+      Carriers love the phrase “pay as you go” for what are actually monthly bundles:
+      £6/month and up, every month, whether you use it or not — £72 a year for a number
+      that receives four text messages. The genuine article still exists if you look:
+      top up a balance once, spend it slowly, no monthly fee. The classic example is a
+      UK PAYG SIM:
+    </p>
+    <table>
+      <tr><th>Item</th><th>Typical true-PAYG terms</th></tr>
+      <tr><td>Minimum first top-up</td><td>£10</td></tr>
+      <tr><td>Monthly fee</td><td>£0</td></tr>
+      <tr><td>Incoming SMS (incl. roaming)</td><td>Free</td></tr>
+      <tr><td>Balance expiry</td><td>None, while the SIM stays active</td></tr>
+      <tr><td>Keep-alive rule</td><td>One chargeable event at least every 6 months</td></tr>
+      <tr><td>Cost of that event</td><td>One outgoing SMS, ~30p roaming</td></tr>
+    </table>
+    <p>
+      Do the arithmetic: £10 up front, then roughly 60p a year of keep-alive texts paid
+      out of that same balance. The initial top-up alone covers well over a decade.
+      Annualised honestly, keeping the number costs about a pound a year — and most of
+      that is the first top-up, not ongoing spend. My
+      <a href="../tool.html">calculator</a> models exactly this comparison.
+    </p>
+
+    <h2>Read the tariff PDF, not the landing page</h2>
+    <p>
+      Three clauses decide whether a “free” number is actually cheap, and none of them
+      are on the marketing page:
+    </p>
+    <ul>
+      <li><strong>Credit validity.</strong> “€0/month” offers in some markets quietly expire
+        your credit after 12 months and require a minimum €10 top-up to renew — turning
+        “free” into €10/year. That may still be acceptable, but it is not zero.</li>
+      <li><strong>Deactivation rule.</strong> What counts as activity, and how long can the
+        SIM sit idle? “One chargeable event per 6 months” is manageable with a calendar
+        reminder; “must top up every 90 days” is a subscription wearing a costume.</li>
+      <li><strong>Residence requirements.</strong> Some carriers may ask for proof of local
+        residence or stable ties, and can refuse or disconnect accounts that look like
+        pure roaming shells. There have also been reports of PAYG numbers used long-term
+        abroad being disconnected without refund. Mitigation is boring but effective:
+        keep the balance small, and never make a cheap number the <em>only</em> recovery
+        path for an important account.</li>
+    </ul>
+
+    <h2>Practical checklist</h2>
+    <ul>
+      <li>Confirm the number is a real mobile range, not VoIP, before paying.</li>
+      <li>Compare <strong>total cost over the years you'll keep it</strong>, including
+        mandatory top-ups — not the headline monthly price.</li>
+      <li>Check eSIM support and activation constraints: some carriers require app-only
+        activation, a regional app-store account, or a first top-up by card.</li>
+      <li>Turn data roaming off the moment the SIM is live; a stray megabyte at PAYG
+        roaming rates can cost more than a year of keep-alive texts.</li>
+      <li>Set a recurring reminder a month before each keep-alive deadline. A disconnected
+        PAYG number is usually unrecoverable.</li>
+    </ul>
+    <p>
+      None of this is exotic — it is just reading the terms the seller hopes you'll skip.
+      The same habit applies to “free” tiers everywhere: the price is in the document,
+      not the banner.
+    </p>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Hui Gao.</span>
+    <span><a href="../index.html">Home</a> · <a href="../projects.html">Projects</a> · <a href="../notes.html">Notes</a></span>
+  </div>
+</footer>
+</body>
+</html>

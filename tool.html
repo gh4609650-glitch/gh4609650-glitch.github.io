@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Keep-Alive Cost Calculator — Hui Gao</title>
+<meta name="description" content="Interactive calculator: the true yearly cost of keeping a pay-as-you-go phone number alive, including top-ups and keep-alive events.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">hui<span>.</span>gao</a>
+    <nav class="main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="notes.html">Notes</a>
+      <a href="tool.html" class="active">Calculator</a>
+      <a href="https://github.com/gh4609650-glitch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <h1>Number keep-alive cost calculator</h1>
+    <p class="meta">Companion tool to <a href="notes/keep-number-alive.html">Keeping a phone number alive for about £1 a year</a>.</p>
+    <p>
+      “Free” and “£0/month” numbers are rarely free to <em>keep</em>. Most pay-as-you-go
+      SIMs deactivate after a period with no chargeable activity, and credit itself may
+      expire. This calculator models the honest cost: your initial top-up, the small
+      chargeable events you must make to stay alive, and any minimum re-top-up when the
+      balance runs down — spread over the years you plan to keep the number.
+    </p>
+
+    <div class="calc">
+      <label for="preset">Strategy preset</label>
+      <select id="preset">
+        <option value="payg">True PAYG (e.g. UK PAYG SIM: £10 top-up, 1 chargeable event / 6 months)</option>
+        <option value="monthly">Monthly bundle (£6/month “pay as you go plan”)</option>
+        <option value="annual">Annual plan (£30/year)</option>
+        <option value="custom">Custom</option>
+      </select>
+
+      <label for="topup">Initial top-up / first payment (£)</label>
+      <input type="number" id="topup" value="10" min="0" step="0.5">
+
+      <label for="eventCost">Cost of one keep-alive event (£) — e.g. one outgoing SMS</label>
+      <input type="number" id="eventCost" value="0.30" min="0" step="0.05">
+
+      <label for="eventsPerYear">Keep-alive events required per year</label>
+      <input type="number" id="eventsPerYear" value="2" min="0" step="1">
+
+      <label for="monthlyFee">Recurring fee per month (£, 0 for true PAYG)</label>
+      <input type="number" id="monthlyFee" value="0" min="0" step="0.5">
+
+      <label for="years">Years you will keep the number</label>
+      <input type="number" id="years" value="5" min="1" step="1">
+
+      <div class="result" id="result"></div>
+    </div>
+
+    <h2>How the model works</h2>
+    <p>
+      Total cost = initial top-up + (keep-alive events per year × cost per event × years)
+      + (monthly fee × 12 × years). For a true PAYG SIM the keep-alive events are paid out
+      of the balance you already topped up, so the marginal cash cost after day one is
+      zero until the balance runs out — with a £10 balance and two 30p events a year, that
+      takes over sixteen years. The calculator counts the top-up once, up front, which is
+      the honest way to compare against a monthly bundle that quietly takes £72 a year.
+    </p>
+    <p>
+      Two warnings the numbers can't show: first, check whether the number is a real mobile
+      number or a VoIP range — many platforms refuse to send verification codes to VoIP
+      numbers at all, making a “cheap” virtual number worthless. Second, read the
+      deactivation rule in the official tariff document, not the marketing page: the
+      difference between “credit never expires” and “credit expires in 12 months” is the
+      difference between £1/year and £10/year.
+    </p>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Hui Gao.</span>
+    <span><a href="index.html">Home</a> · <a href="projects.html">Projects</a> · <a href="notes.html">Notes</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var presets = {
+    payg:    { topup: 10, eventCost: 0.30, eventsPerYear: 2, monthlyFee: 0 },
+    monthly: { topup: 6,  eventCost: 0,    eventsPerYear: 0, monthlyFee: 6 },
+    annual:  { topup: 30, eventCost: 0,    eventsPerYear: 0, monthlyFee: 2.5 }
+  };
+  var ids = ["topup", "eventCost", "eventsPerYear", "monthlyFee", "years"];
+  function num(id) {
+    var v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) || v < 0 ? 0 : v;
+  }
+  function money(v) { return "£" + v.toFixed(2); }
+  function render() {
+    var topup = num("topup"), eventCost = num("eventCost"),
+        events = num("eventsPerYear"), fee = num("monthlyFee"),
+        years = Math.max(1, num("years"));
+    var eventsTotal = eventCost * events * years;
+    var feesTotal = fee * 12 * years;
+    var total = topup + eventsTotal + feesTotal;
+    var perYear = total / years;
+    var balanceYears = (eventCost * events) > 0
+      ? Math.floor(topup / (eventCost * events)) : null;
+    var html = '<div class="big">' + money(perYear) + ' / year</div>'
+      + '<p>Total over ' + years + ' year' + (years > 1 ? 's' : '') + ': <strong>' + money(total) + '</strong>'
+      + ' (initial ' + money(topup) + ' + keep-alive events ' + money(eventsTotal)
+      + ' + recurring fees ' + money(feesTotal) + ').</p>';
+    if (balanceYears !== null && fee === 0) {
+      html += '<p>Your initial balance alone covers about ' + balanceYears
+        + ' years of keep-alive events before you need to top up again.</p>';
+    }
+    if (fee > 0) {
+      html += '<p>Recurring fees are ' + money(feesTotal) + ' of that total — the part '
+        + '“pay as you go plan” marketing hopes you won\'t annualise.</p>';
+    }
+    document.getElementById("result").innerHTML = html;
+  }
+  document.getElementById("preset").addEventListener("change", function () {
+    var p = presets[this.value];
+    if (p) {
+      document.getElementById("topup").value = p.topup;
+      document.getElementById("eventCost").value = p.eventCost;
+      document.getElementById("eventsPerYear").value = p.eventsPerYear;
+      document.getElementById("monthlyFee").value = p.monthlyFee;
+    }
+    render();
+  });
+  ids.forEach(function (id) {
+    document.getElementById(id).addEventListener("input", render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

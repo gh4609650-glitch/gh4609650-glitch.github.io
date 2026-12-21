@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — Hui Gao</title>
+<meta name="description" content="Projects by Hui Gao: a NAS photo & file organizer with perceptual-hash dedup, eSIM keep-alive cost research with a calculator, and a read-only homelab status bridge.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">hui<span>.</span>gao</a>
+    <nav class="main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" class="active">Projects</a>
+      <a href="notes.html">Notes</a>
+      <a href="tool.html">Calculator</a>
+      <a href="https://github.com/gh4609650-glitch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <h1>Projects</h1>
+    <p class="meta">Small tools built for my own hardware and my own problems. Code lives under <a href="https://github.com/gh4609650-glitch">github.com/gh4609650-glitch</a>.</p>
+
+    <h2 id="organizer">NAS Photo &amp; File Organizer</h2>
+    <p>
+      A decade of phone photos, camera imports, and “just copy the whole folder” backups
+      left my NAS with tens of thousands of images and no idea which ones were duplicates.
+      Exact-hash dedup (MD5/SHA) catches byte-identical copies, but most of my waste was
+      <em>near</em>-duplicates: the same shot re-exported at a different size, lightly
+      recompressed by a messaging app, or saved twice with different metadata. This tool
+      finds those.
+    </p>
+    <h3>How it works</h3>
+    <ul>
+      <li><strong>Read-only scanner.</strong> Walks the library and records path, size, dimensions,
+        and EXIF date into a local index. It never writes to the scanned tree — scanning a
+        library you care about should be incapable of harming it.</li>
+      <li><strong>Perceptual hashing.</strong> Each image is reduced to a 64-bit average hash
+        (aHash): shrink to 8×8 grayscale, compare each pixel to the mean. Two images whose
+        hashes differ in only a few bits (small Hamming distance) are grouped as
+        near-duplicates, even if their bytes and dimensions differ.</li>
+      <li><strong>HTML review viewer.</strong> Groups are rendered into a single local HTML page
+        with thumbnails side by side, so a human — me — decides which copy is the keeper.
+        The tool proposes; it does not decide.</li>
+      <li><strong>Safe apply with undo.</strong> Approved moves are executed as renames into a
+        quarantine folder, never deletions, and every operation is appended to an undo log.
+        One command replays the log backwards and puts everything back exactly where it was.</li>
+    </ul>
+    <p>
+      The design rule throughout: the expensive mistake is deleting the only good copy of a
+      family photo, so every stage is biased toward doing nothing. Scanning can't write,
+      grouping can't move, applying can't delete, and undo can't be skipped. I wrote up the
+      reasoning in <a href="notes/nas-organizer-design.html">Designing a photo organizer that
+      can't destroy your library</a>.
+    </p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Pillow</span><span class="tag">aHash</span><span class="tag">SQLite index</span></div>
+
+    <h2 id="esim">eSIM Keep-Alive Research &amp; Calculator</h2>
+    <p>
+      I needed a phone number that could receive SMS verification codes while travelling,
+      for years, at the lowest possible cost — no calls, no data, just “don't let this
+      number die.” The market is full of traps: monthly “pay as you go” bundles that are
+      really subscriptions, virtual-number apps whose VoIP ranges are rejected by banks and
+      platforms before a code is ever sent, and free tiers whose keep-alive rules are buried
+      in tariff PDFs.
+    </p>
+    <p>
+      So I researched it properly: read the official tariff documents, checked what actually
+      counts as a keep-alive event, and compared total cost over 1, 3, and 5 years rather
+      than headline prices. The short version: a true pay-as-you-go SIM with a small top-up
+      and one chargeable event every six months (the classic example is a UK PAYG SIM:
+      £10 minimum top-up, balance that doesn't expire, incoming SMS free) costs roughly a
+      pound a year to keep alive — an order of magnitude cheaper than any monthly plan.
+      The long version, including the VoIP-number pitfall that burned me once, is in
+      <a href="notes/keep-number-alive.html">Keeping a phone number alive for about £1 a year</a>.
+    </p>
+    <p>
+      The research also produced a small interactive tool: the
+      <a href="tool.html">keep-alive cost calculator</a> on this site. Pick a strategy,
+      set your top-up and keep-alive interval, and it shows the true yearly cost — including
+      the top-ups people forget to count.
+    </p>
+    <div class="tags"><span class="tag">Research</span><span class="tag">JavaScript</span><span class="tag">eSIM / PAYG</span></div>
+
+    <h2 id="bridge">Homelab Status Bridge</h2>
+    <p>
+      My NAS runs the photo library above, a few containers, and the usual homelab services.
+      I wanted to check on it from outside the house — is a disk about to fail, is a
+      container down, is the array full — without the classic homelab mistake of exposing
+      an admin panel to the public internet.
+    </p>
+    <h3>Architecture</h3>
+    <ul>
+      <li><strong>Collector on the NAS.</strong> A small local service periodically snapshots
+        CPU and memory use, disk capacity, SMART health attributes, container states, and
+        the status of a handful of named services. It writes a snapshot; it takes no commands.</li>
+      <li><strong>Read-only bridge API.</strong> A separate tiny HTTP service serves the latest
+        snapshot as JSON. Its entire surface is a few GET endpoints. There is deliberately
+        no generic “run this command” endpoint, no restart button, no file browser —
+        least privilege by construction, not by configuration.</li>
+      <li><strong>Private mesh VPN only.</strong> The bridge binds to a private mesh-VPN
+        interface, so it is reachable from my own devices and nowhere else. Nothing is
+        port-forwarded; there is no public URL to scan, brute-force, or exploit.</li>
+      <li><strong>Staleness is explicit.</strong> Every snapshot carries its collection
+        timestamp, and the API reports snapshot age. A health check returning 200 proves the
+        bridge is up; it does not prove the data is fresh, and the API never pretends otherwise.</li>
+    </ul>
+    <p>
+      The result is boring in the best way: I can see whether the box is healthy from
+      anywhere, and the worst case of the bridge being compromised is that someone learns
+      my disk temperatures. Monitoring should never be the thing that gets you owned.
+    </p>
+    <div class="tags"><span class="tag">Homelab</span><span class="tag">Mesh VPN</span><span class="tag">SMART</span><span class="tag">Least privilege</span></div>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Hui Gao.</span>
+    <span><a href="index.html">Home</a> · <a href="notes.html">Notes</a> · <a href="tool.html">Calculator</a> · <a href="https://github.com/gh4609650-glitch">GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>

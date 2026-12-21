@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes — Hui Gao</title>
+<meta name="description" content="Technical notes by Hui Gao: designing a safe NAS photo organizer, and keeping a phone number alive cheaply while travelling.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">hui<span>.</span>gao</a>
+    <nav class="main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="notes.html" class="active">Notes</a>
+      <a href="tool.html">Calculator</a>
+      <a href="https://github.com/gh4609650-glitch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <h1>Notes</h1>
+    <p class="meta">Write-ups of things I built or researched, mostly so future-me remembers why.</p>
+    <ul class="note-list">
+      <li>
+        <span class="date">2026 · Software design</span>
+        <h3><a href="notes/nas-organizer-design.html">Designing a photo organizer that can't destroy your library</a></h3>
+        <p>
+          Perceptual hashing finds the near-duplicates that exact hashes miss — but the
+          interesting part of the tool isn't the hash. It's the chain of safeguards:
+          a scanner that cannot write, a review step a human controls, moves instead of
+          deletes, and an undo log that makes the whole thing reversible.
+        </p>
+      </li>
+      <li>
+        <span class="date">2026 · Research</span>
+        <h3><a href="notes/keep-number-alive.html">Keeping a phone number alive for about £1 a year</a></h3>
+        <p>
+          If all you need is to receive SMS codes while travelling, a true pay-as-you-go
+          SIM beats every monthly plan — provided you read the deactivation rules and
+          avoid VoIP number ranges that platforms silently reject.
+        </p>
+      </li>
+    </ul>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Hui Gao.</span>
+    <span><a href="index.html">Home</a> · <a href="projects.html">Projects</a> · <a href="tool.html">Calculator</a></span>
+  </div>
+</footer>
+</body>
+</html>

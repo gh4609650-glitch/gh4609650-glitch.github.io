@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing a photo organizer that can't destroy your library — Hui Gao</title>
+<meta name="description" content="Design notes on a NAS photo organizer: average-hash near-duplicate detection, a read-only scanner, human review, and a reversible apply step with an undo log.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">hui<span>.</span>gao</a>
+    <nav class="main">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../notes.html" class="active">Notes</a>
+      <a href="../tool.html">Calculator</a>
+      <a href="https://github.com/gh4609650-glitch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <h1>Designing a photo organizer that can't destroy your library</h1>
+    <p class="meta">2026 · Design notes for the <a href="../projects.html#organizer">NAS Photo &amp; File Organizer</a></p>
+
+    <p>
+      Every photo-dedup tool starts with the same demo: point it at a folder, watch it find
+      duplicates, click “clean up.” The demo never shows the failure mode that matters —
+      the day the tool decides your only full-resolution copy is the duplicate and deletes
+      it. When I built an organizer for my own NAS library, the hashing turned out to be
+      the easy part. The design work was making destruction structurally impossible.
+    </p>
+
+    <h2>Exact hashes miss the duplicates you actually have</h2>
+    <p>
+      MD5 or SHA-256 dedup finds byte-identical files. In a real library those are the
+      minority. The waste is near-duplicates: the same photo exported twice at different
+      sizes, recompressed by a chat app, rotated and re-saved, or copied with metadata
+      stripped. Every one of those changes every byte — and changes nothing about the picture.
+    </p>
+    <p>
+      Perceptual hashing compares pictures instead of bytes. I used the simplest variant,
+      average hash (aHash):
+    </p>
+    <pre><code>def ahash(image, size=8):
+    gray = image.convert("L").resize((size, size))
+    pixels = list(gray.getdata())
+    mean = sum(pixels) / len(pixels)
+    bits = 0
+    for p in pixels:
+        bits = (bits &lt;&lt; 1) | (1 if p &gt; mean else 0)
+    return bits  # 64-bit fingerprint</code></pre>
+    <p>
+      Two images are near-duplicates when their fingerprints differ in only a few bits —
+      a small Hamming distance. Resizing, mild recompression, and metadata changes barely
+      move the hash; a genuinely different photo moves it a lot. More sophisticated hashes
+      (pHash with a DCT, dHash on gradients) are more robust to crops and edits, but for
+      “same shot, different export” aHash was accurate enough, trivial to implement
+      correctly, and fast enough to fingerprint a whole library in one pass. Choosing the
+      boring algorithm you fully understand beats importing a clever one you don't.
+    </p>
+    <p>
+      One practical detail: grouping by pairwise Hamming distance is O(n²), which is fine
+      for a family library and painful for a hundred thousand images. Bucketing hashes by
+      their first bytes and only comparing within neighbouring buckets keeps it tractable
+      without a database of vectors.
+    </p>
+
+    <h2>The scanner cannot write</h2>
+    <p>
+      The tool is split into stages with a hard rule between them: <strong>scanning never
+      modifies the library.</strong> The scanner walks the tree, reads files, and writes its
+      index (path, size, dimensions, EXIF date, hash) to a separate location. If the
+      scanner crashes, is killed, or has a bug, the worst outcome is a stale index.
+      This sounds obvious, but plenty of “organizers” rename files as they go — one bad
+      heuristic and your folder structure is scrambled with no record of what it was.
+    </p>
+
+    <h2>A human decides; the tool proposes</h2>
+    <p>
+      Hash distance is a similarity score, not a verdict. Burst-mode shots of a kid blowing
+      out birthday candles are near-duplicates by any hash and are exactly the photos you
+      want to keep several of. So the grouping stage outputs a local HTML review page:
+      each group side by side with thumbnails, sizes, and dates, and a checkbox per file.
+      Nothing is pre-checked for removal. The default action of the whole system is
+      <em>keep everything</em>, and deviating from it requires a deliberate click per group.
+    </p>
+
+    <h2>Apply means move, and every move is logged</h2>
+    <p>
+      Approved files are never deleted. They are renamed into a quarantine folder, and each
+      operation is appended to an undo log before it happens:
+    </p>
+    <pre><code>{"op": "move", "src": "2023/trip/IMG_2041 (1).jpg",
+ "dst": "_quarantine/2026-01/IMG_2041 (1).jpg", "ts": "..."}</code></pre>
+    <p>
+      Undo replays the log in reverse. Because moves are renames on the same filesystem,
+      they are atomic and instant, and the quarantine folder can sit for a month while you
+      confirm nothing you love went missing. Only then — manually, outside the tool — do
+      you delete it. The tool's job ends at “reversibly out of the way.”
+    </p>
+
+    <h2>What I'd tell anyone building this</h2>
+    <ul>
+      <li>Separate <em>observe</em>, <em>decide</em>, and <em>act</em> into different stages with
+        different permissions. Most data-loss bugs are stage-confusion bugs.</li>
+      <li>Make the safe action the default and the destructive action require effort.
+        Friction is a feature when the asset is irreplaceable.</li>
+      <li>Log intent before executing, so undo is a replay, not a reconstruction.</li>
+      <li>Test on a copy with planted duplicates — including the nasty cases: same name
+        different photo, same photo different name, corrupted files, zero-byte files.</li>
+    </ul>
+    <p>
+      The result is slower than a one-click cleaner and proud of it. A photo library is
+      one of the few datasets a person owns that cannot be re-downloaded; software that
+      touches it should behave accordingly.
+    </p>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Hui Gao.</span>
+    <span><a href="../index.html">Home</a> · <a href="../projects.html">Projects</a> · <a href="../notes.html">Notes</a></span>
+  </div>
+</footer>
+</body>
+</html>
